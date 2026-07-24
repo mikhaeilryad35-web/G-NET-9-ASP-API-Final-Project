@@ -1,0 +1,34 @@
+﻿using E_commerce.Domain.Contracts;
+using E_Commerce.Infrastructure.Data;
+using E_Commerce.Infrastructure.DataSeeding;
+using E_Commerce.Infrastructure.Repositories;
+using Microsoft.EntityFrameworkCore;
+using Microsoft.Extensions.Configuration;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
+using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Text;
+using System.Threading.Tasks;
+
+namespace E_Commerce.Infrastructure
+{
+    public static class InfrastructureServicesRegistration
+    {
+        public static IServiceCollection addInfrastructureServices(this IServiceCollection services, IConfiguration configuration)
+        {
+            services.AddDbContext<StoreDbContext>(Options =>
+            {
+                Options.UseSqlServer(configuration.GetConnectionString("DefaultConnection"));
+
+            });
+
+            // services.AddScoped<IDataSeeder, CatalogDataSeeder>();
+            services.AddKeyedScoped<IDataSeeder, CatalogDataSeeder>("Catalog");
+            //services.AddKeyedScoped<IDataSeeder, IdentityDataSeeder>("Identity");
+            services.AddScoped<IUnitOfWork, UnitOfWork>();
+            return services;
+        }
+    }
+}
